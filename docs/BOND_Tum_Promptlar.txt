@@ -1,0 +1,154 @@
+BOND PROJESİ — TÜM KULLANICI PROMPTLARI
+============================================================
+Toplam Prompt Sayısı: 37
+
+[01] (13.12.2026 18:21:07)
+yeni bir proje yapıyoruz ismi bond
+bu bir robot içinde 28byj48 step motor 2x n20 2x drv8833 18650 pil mt3608 type c tp4056 typce ve esp32 c3 mini var bu robotu wasd ile sürmek istiyorum vince e yaptığımız gibi bir arayüz yapıcaz üstünde telefon olucak bu telefonu step motro 30 derecede döndürücek foto çekicek 12 kere tekrar edicek wasd n20leri kontrol etsin e tuşu fotoğraf çektirsin 
+istedikeşrim şimdi bu
+kod yazmaya geçmeden projeden ne anladıgını bana söyle ne anladın ne yapacaksın rapor ver beni teknik detaya boğmadan kolay gelsin
+------------------------------------------------------------
+
+[02] (13.12.2026 18:49:00)
+Telefonu ESP32-C3-Mini'ye USB-C kablosuyla bağlayabilirim, elimde çok şık küçük bir kablo var. E tuşuna bastığımızda robot fotoğraf çekme moduna girsin. 30 derece döndüğünde telefon fotoğraf çeksin, 30 derece döndüğünde bir tane daha çeksin, 30 derece döndüğünde bir tane daha çeksin. Yani bir ortama dair 12 tane fotoğraf olacak elimizde, 360 derecenin tamamını fotoğrafla göreceğiz. E tuşu tam olarak bu işe yarayacak. Birinci sorun hangisi daha mantıklıysa onu seç, ekranlı, en pratik falan. Bana ikisi arasındaki farkı tekrar açıkla ayrı bir raporda. Bilgisayar robota nasıl bağlansın? Robot kendi Wi-Fi ağını açsın. Bunu bir bina içinde süreceğim, birkaç oda gerisine. Elimde bir tane daha ESP32 var, büyük ESP32. Onunla ESP-NOW yapabiliriz. Bilgisayarla ESP-NOW olabiliyor mu onları bir araştır. Bana yine ikinci bir raporu ver, teknik detaya boğmadan.
+------------------------------------------------------------
+
+[03] (13.12.2026 18:53:47)
+Şimdi sen kodları yazmaya başla ama arayüze dokunma. Ben sana güzel bir arayüz tasarımını PDF olarak atacağım Canva'dan hazırlayıp, onu yapacaksın. Şimdilik tüm o teknik işleri yap. ESP-NOW'ı takayım mı bilgisayara 32'yi ne yapayım? Bir de devrem hazır değil, devre hazır olmadan bu işleri yapacaksın. Kodları yazalım, bir ESP-NOW oluyor mu bakalım, ardından arayüzü yapalım. Sonra ben yarın devreyi tam bir kurayım, çalıştırayım, onun içine yükleyelim, teker teker ayarlayalım. Şimdiden sen ne yapacağını biliyorsundur, başla, kolay gelsin.
+------------------------------------------------------------
+
+[04] (13.12.2026 19:21:32)
+telefonun mikrofnuna erişmimiz var mı etrafı dinleyebilir miyiz bu donanımla tam olarak neler yapabiliriz ve bir kullanıcı bu robotu sürerken arayüzde neler görmek ister
+------------------------------------------------------------
+
+[05] (13.12.2026 19:28:43)  [+ Görsel eklendi]
+telefon intenretiide açalım espnow + telefon interneti olsun sen işini bilirsin moodboardum da bu
+------------------------------------------------------------
+
+[06] (13.12.2026 19:37:44)
+Şu an kodunda arayüzde attığım tuşlar çalışıyor mu? Q, E, R, T bunların hepsinin kodu var mı? Bastığımda step motoru çalıştırırlar mı şu an? Kamera yayınının sol üstünde BOND 00:07 saat falan yazıyor ya, saat kalsın, tarih kalsın, alttaki tüm yazıları sil. En altta BLE bekliyor kule 00 derece onları da sil. Gereksiz her şeyi sil. Bir de mikrofon açık ve konuş tuşu var ya, ben onu konuş zaten bas konuş her türlü mikrofonumuz açık, istediğimiz zaman konuşabiliriz. Mikrofon açık değil de dışarıyı duy, dışarıyı duyma olarak ayarlarsan sevinirim ve şu an geldiğimiz noktaya kadar bana bir rapor ver şu an ne durumdayız.
+------------------------------------------------------------
+
+[07] (13.12.2026 19:43:45)
+Büyük ESP'yi de taktım, küçük ESP'yi de taktım. Daha ne yapmam gerek? Telefonu nasıl bağlayayım? Şu an bağlamaya gerek var mı? Bana bir rapor hazırla ESP'leri hazırladıktan sonra. Ayrıca masaüstü uygulamasını ben PowerShell'den kod yazarak değil, Win'ste yaptığımız gibi masaüstünden görmek istiyorum.
+------------------------------------------------------------
+
+[08] (13.12.2026 19:48:46)
+bastım boot tuşuna telefon harıka calısıyor ama hoparlorunden konusamıyoruz o yok ya da ben arayuzde goremedım bır de bu sadece soru telefon kapalıyken calıstabılır mıyız bunu
+------------------------------------------------------------
+
+[09] (13.12.2026 19:53:08)
+şimdi dene
+------------------------------------------------------------
+
+[10] (13.12.2026 19:56:39)
+moruk ilk denememde hoparlor mis gibi çalışıyordu şuan çalışmıyorbir bakar mısın birde ben mikrofon dışında istediğim sesi açabilir miyim
+------------------------------------------------------------
+
+[11] (13.12.2026 20:08:50)
+ESP'ler arası sinyal çok iyi çalışmıyor. Şu an kendi bilgisayarımdan çıkarttım, televizyona taktım salonda ve diğer ESP32'yi görmedi. Ayrıca telefon bağlantısında 550 ping'e çıkıyor bağlantı. Bir de SES ÇAL butonuna bastığımda bip sesi isimler karışmış, onları bir düzelt lütfen. Telefonun sesi bize çok az geliyor, dışarıyı neredeyse duyamıyorum. Mesela salonda 2 metre ötede televizyon var, ben onu duyamıyorum telefondan. Sesim çıkıyor mu çıkmıyor mu bilmiyorum. Bir de sağ tarafa minicik bir cloud point ekle, ben ses alıyor muyum, benim sesimi alıyor mu onu görmek istiyorum. Tam da bunları bir kontrol edelim, o bağlantıları bir tekrar kontrol et, ESP32 NOW galiba olmadı.
+------------------------------------------------------------
+
+[12] (13.12.2026 20:15:43)
+taktım
+------------------------------------------------------------
+
+[13] (13.12.2026 20:23:18)  [+ Görsel eklendi]
+Dışarıyı 0 ping ile duyuyorum fakat sesim acayip kötü gidiyor. Ayrıca diğer ESP32'yi de şu an bulamıyor, galiba buna da bağlanamıyor. Bütün bir sistemi gözden geçirebilir misin? Şu an çok fazla açığımız var. Hem telefona internet, telefon interneti ile bilgi alıyoruz, ESP NOW'la motorları süreceğiz bir de, değil mi? Öyle mi işleyecek tüm olay? Yani bağlantımız çok zayıf. Nasıl bir mühendislik çözümü yapabilirsin bilmiyorum fakat çok büyük bir mühendislik problemi.
+------------------------------------------------------------
+
+[14] (13.12.2026 20:24:22)
+andoırid
+------------------------------------------------------------
+
+[15] (13.12.2026 21:26:04)
+eso now yoksa pc ve bond nası haberleşiyor
+------------------------------------------------------------
+
+[16] (13.12.2026 21:27:19)
+peki robot kaç metre ötede anlayabiliyor muyuz ve fotoğraf çekme modüü çalışıyor muş uan
+------------------------------------------------------------
+
+[17] (13.12.2026 21:29:18)
+her seferinde qr kod yerine daha oturaklı napabiliriz telefon uygulaması vs çözümler neler olabilir
+------------------------------------------------------------
+
+[18] (13.12.2026 21:32:44)
+fotoğraf çek dediğimde telefon a mı kaydediliyor bilgisayara mı ayrıca apk uygulamayı yapman ne kadar zaman alır
+------------------------------------------------------------
+
+[19] (13.12.2026 21:34:24)
+çekilen fotoğraflar arayüzde gözükmüyor onları kontrol eder misin ayrıca bu projeyi üstseviyey çıkaralım tüm dağınık doslayaarı topla hepsini önce c ye sonra masaüstüne kopyala son kullanıcı ürünü gibi olsun bağımllıklardan kurtar
+------------------------------------------------------------
+
+[20] (13.12.2026 21:39:55)
+hadi apk yı yapalım
+------------------------------------------------------------
+
+[21] (13.12.2026 21:53:18)
+bluetooth ile bağlı gzüküyır uygulamada ama qr kodu okumuyor uygulama bağlı gözükmesine rağmende kamera gelmiyo
+------------------------------------------------------------
+
+[22] (13.12.2026 22:03:34)
+Servo dönüş açısı hiç güzel çalışmıyor. T'ye basıyorum yavaş yavaş ilerliyor, Q'ya veya E'ye basıyorum değişik ilerliyor, hep sağa ilerliyor, hep sola ilerliyor ya da bastığım gibi ilerlemiyor, ilginç bir şey var. Ayrıca fotoğraflar çok geç düşüyor. Fotoğraf çek diyorum, bekliyor, belki bir 3 dakika sonra birkaç tane fotoğraf düşüyor böyle karışık karışık. Onları bir kontrol eder misin lütfen?
+------------------------------------------------------------
+
+[23] (13.12.2026 22:07:41)
+bir de uygulama telefonu kapatınca çalışmıyor
+------------------------------------------------------------
+
+[24] (13.12.2026 22:08:18)
+ayrıca mesafeyi çözebilmemiz için bir şey üret gerekrise büyük esp32 yi sadece o yüzden bağlayalım ama net mesafe istiyorum mesela bizim mesafe sınırımız neyse onu aşınca uyarı falanda versin onada bir bak
+------------------------------------------------------------
+
+[25] (13.12.2026 22:10:30)
+tamam telefonun tüm donanımından yararlanalım
+------------------------------------------------------------
+
+[26] (13.12.2026 22:50:37)
+başka ne ekleyebiliriz
+------------------------------------------------------------
+
+[27] (13.12.2026 22:52:11)
+1, 3 , 5 ve 7 yi ekle
+------------------------------------------------------------
+
+[28] (13.12.2026 23:10:43)
+bunları otomatik olarak depth anything ile nasıl dönüştürebiliriz depth anything yapıcaz sonra vr da simulasyoununu göreücez istiyoruz
+------------------------------------------------------------
+
+[29] (13.12.2026 23:13:07)
+ikiside
+------------------------------------------------------------
+
+[30] (14.12.2026 01:43:16)
+moruk sımdı bu dıger buyuk esp32 yı hıcbısekılde kullanamz mıyım futurıstık bırseyler yapsaydık havalı olurdu bu1 ıkıncısı bana bır rapor hazırla pdf teknıkdetaylara bogmadan bond nedır ne yapabılıyor ıcınde ne var neyı nasıl yapıyor tum fonksıyon ve ozellıklerı ıle
+------------------------------------------------------------
+
+[31] (14.12.2026 01:48:14)
+esp32 haberlesmesı ıse yaramaz mı bızım senaryoda
+------------------------------------------------------------
+
+[32] (14.12.2026 14:28:25)
+devre şeması nerede
+------------------------------------------------------------
+
+[33] (14.12.2026 14:41:13)  [+ Görsel eklendi]
+moruk drv8833 böyle ın 3 4 yok galiba
+------------------------------------------------------------
+
+[34] (14.12.2026 16:41:37)
+burada hangi kabloyu tak çıkar switch niyetine kullanırım
+------------------------------------------------------------
+
+[35] (14.12.2026 17:35:27)
+şuan neden bağlanamıyorum bağlanmak için gereksinimler neler
+------------------------------------------------------------
+
+[36] (14.12.2026 17:48:19)
+githuba yükler misin bunu
+------------------------------------------------------------
+
+[37] (14.12.2026 17:48:58)
+sana yazdığım tüm promptları tek bir metin dosyası halinde gönder
+------------------------------------------------------------

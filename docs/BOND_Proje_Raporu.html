@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<title>BOND // Proje Raporu</title>
+<style>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  :root {
+    --dark: #0A0B0E;
+    --dark-2: #14161B;
+    --ink: #16181D;
+    --muted: #525866;
+    --light-bg: #F6F7F9;
+    --card-bg: #FFFFFF;
+    --line: #E2E5EC;
+    --red: #E62E2D;
+    --red-soft: rgba(230, 46, 45, 0.09);
+    --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'Cascadia Mono', 'Consolas', monospace;
+  }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: #FFFFFF;
+    line-height: 1.5;
+    font-size: 10.5pt;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* ==================== COVER PAGE ==================== */
+  .cover {
+    background: radial-gradient(circle at 78% 24%, rgba(230, 46, 45, 0.22), transparent 46%),
+                linear-gradient(155deg, #07080A 0%, #111319 60%, #0A0B0E 100%);
+    color: #F3F5F8;
+    padding: 20mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-frame {
+    position: absolute;
+    inset: 11mm;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+  .corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--red);
+    border-style: solid;
+  }
+  .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 9pt;
+    letter-spacing: 0.18em;
+    color: #9AA3B2;
+  }
+  .badge-red {
+    background: var(--red);
+    color: #FFFFFF;
+    padding: 4px 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-size: 8.5pt;
+  }
+  .cover-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12mm;
+    margin-top: 6mm;
+  }
+  .cover-title-block { flex: 1; }
+  .cover-kicker {
+    font-family: var(--mono);
+    color: var(--red);
+    font-size: 10pt;
+    letter-spacing: 0.22em;
+    font-weight: 700;
+    margin-bottom: 5mm;
+  }
+  .cover-h1 {
+    font-size: 56pt;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 0.98;
+    color: #FFFFFF;
+    margin-bottom: 5mm;
+  }
+  .cover-sub {
+    font-size: 14pt;
+    font-weight: 500;
+    color: #D2D8E2;
+    line-height: 1.45;
+    max-width: 112mm;
+  }
+  .cover-lead {
+    margin-top: 10mm;
+    padding-left: 5mm;
+    border-left: 3px solid var(--red);
+    color: #B4BCC9;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    max-width: 145mm;
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4.5mm;
+    margin-top: 10mm;
+  }
+  .cover-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4.5mm 5mm;
+  }
+  .cover-pill-num {
+    font-family: var(--mono);
+    color: var(--red);
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    margin-bottom: 1.5mm;
+  }
+  .cover-pill-title {
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 10.5pt;
+    margin-bottom: 1mm;
+  }
+  .cover-pill-desc {
+    color: #9AA3B2;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+  .cover-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 5mm;
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    color: #8D96A5;
+    letter-spacing: 0.1em;
+  }
+
+  /* ==================== CONTENT PAGES ==================== */
+  .inner {
+    padding: 12mm 15mm 11mm 15mm;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .page-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--dark);
+    padding-bottom: 2.5mm;
+    margin-bottom: 4.5mm;
+  }
+  .page-hdr-left {
+    font-family: var(--mono);
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--dark);
+  }
+  .page-hdr-left span { color: var(--red); }
+  .page-hdr-right {
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+  }
+
+  .sec-kicker {
+    font-family: var(--mono);
+    font-size: 8.2pt;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1.5mm;
+  }
+  h2 {
+    font-size: 16pt;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -0.01em;
+    margin-bottom: 2.5mm;
+  }
+  h3 {
+    font-size: 10.6pt;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 1.2mm;
+  }
+  p.intro {
+    font-size: 9.6pt;
+    color: #363C47;
+    line-height: 1.52;
+    margin-bottom: 4mm;
+  }
+
+  .card {
+    background: var(--light-bg);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 3.8mm 4.5mm;
+  }
+  .card.accent {
+    border-left: 3.5px solid var(--red);
+    background: #FCFCFD;
+  }
+  .card.dark {
+    background: var(--dark);
+    color: #F2F4F8;
+    border-color: #242833;
+  }
+  .card.dark h3 { color: #FFFFFF; }
+  .card.dark p, .card.dark li { color: #B8C0CE; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4.5mm;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+
+  .hw-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8mm;
+    margin-top: 1.5mm;
+  }
+  .hw-list li {
+    font-size: 8.8pt;
+    color: #323742;
+    padding-left: 10px;
+    position: relative;
+    line-height: 1.38;
+  }
+  .hw-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5.5px;
+    width: 4.5px;
+    height: 4.5px;
+    background: var(--red);
+  }
+  .hw-list strong { color: var(--dark); }
+
+  .feat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--dark);
+    border-radius: 4px;
+    padding: 3.4mm 4mm;
+  }
+  .feat-card.red-top { border-top-color: var(--red); }
+  .feat-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 7.2pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--red);
+    background: var(--red-soft);
+    padding: 1.2px 5.5px;
+    border-radius: 3px;
+    margin-bottom: 1.5mm;
+  }
+  .feat-card p {
+    font-size: 8.8pt;
+    color: #3E4552;
+    line-height: 1.44;
+  }
+
+  /* Architecture Diagram Box */
+  .arch-box {
+    background: var(--dark);
+    border-radius: 6px;
+    padding: 5mm 5mm 4.5mm 5mm;
+    margin-bottom: 5mm;
+    color: #FFFFFF;
+  }
+  .arch-title {
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.16em;
+    color: #9AA3B2;
+    margin-bottom: 3.5mm;
+  }
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+  .arch-node {
+    flex: 1;
+    background: #161922;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 4px;
+    padding: 3.5mm 3mm;
+    text-align: center;
+  }
+  .arch-node.center {
+    border-color: var(--red);
+    background: rgba(230, 46, 45, 0.12);
+  }
+  .arch-node-step {
+    font-family: var(--mono);
+    font-size: 7.5pt;
+    color: var(--red);
+    letter-spacing: 0.14em;
+    font-weight: 700;
+  }
+  .arch-node-name {
+    font-size: 10pt;
+    font-weight: 700;
+    margin: 1mm 0;
+    color: #FFFFFF;
+  }
+  .arch-node-sub {
+    font-size: 8pt;
+    color: #A6B0BF;
+    line-height: 1.35;
+  }
+  .arch-arrow {
+    text-align: center;
+    width: 22mm;
+    flex-shrink: 0;
+  }
+  .arch-arrow-line {
+    font-family: var(--mono);
+    font-size: 11pt;
+    color: var(--red);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .arch-arrow-lbl {
+    font-size: 7.4pt;
+    color: #C7CFD9;
+    margin-top: 1mm;
+    line-height: 1.25;
+  }
+
+  /* 4-Step Pipeline */
+  .pipe-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin-bottom: 5mm;
+  }
+  .pipe-step {
+    background: var(--dark);
+    color: #FFFFFF;
+    border-radius: 5px;
+    padding: 3.8mm 3.5mm;
+    position: relative;
+  }
+  .pipe-num {
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--red);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .pipe-title {
+    font-size: 9.6pt;
+    font-weight: 700;
+    margin: 1.2mm 0;
+  }
+  .pipe-desc {
+    font-size: 8.2pt;
+    color: #B4BCC9;
+    line-height: 1.4;
+  }
+
+  /* Keycap Table */
+  table.keys {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+  }
+  table.keys th {
+    text-align: left;
+    background: var(--dark);
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: 8.2pt;
+    letter-spacing: 0.12em;
+    padding: 2.6mm 3.5mm;
+  }
+  table.keys td {
+    padding: 2mm 3mm;
+    border-bottom: 1px solid var(--line);
+    color: #2E3440;
+  }
+  table.keys td:first-child { white-space: nowrap; }
+  table.keys tr:nth-child(even) td { background: #F9FAFC; }
+  .kcap {
+    display: inline-block;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 8pt;
+    background: var(--dark);
+    color: #FFFFFF;
+    padding: 1px 5.5px;
+    border-radius: 3px;
+    border-bottom: 2px solid var(--red);
+  }
+
+  .page-ftr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-top: 2.8mm;
+    margin-top: 4mm;
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-frame">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+  </div>
+
+  <div class="cover-top">
+    <span>PROJE DOSYASI // 007 KEŞİF SİSTEMİ</span>
+    <span class="badge-red">SÜRÜM 2.0 · VR HAZIR</span>
+  </div>
+
+  <div>
+    <div class="cover-hero">
+      <div class="cover-title-block">
+        <div class="cover-kicker">AKILLI MOBİL KEŞİF &amp; 3D TARAMA ROBOTU</div>
+        <div class="cover-h1">BOND</div>
+        <div class="cover-sub">
+          Bilgisayardan oyun gibi sürülen, canlı gören, duyan, konuşan ve girdiği ortamı yapay zekayla 3D &amp; VR simülasyona çeviren keşif robotu.
+        </div>
+      </div>
+
+      <!-- Crisp 007 360° Aperture SVG Emblem -->
+      <svg width="168" height="168" viewBox="0 0 180 180" style="flex-shrink:0;">
+        <circle cx="90" cy="90" r="82" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+        <circle cx="90" cy="90" r="66" fill="none" stroke="rgba(230,46,45,0.45)" stroke-width="2" stroke-dasharray="14 6"/>
+        <circle cx="90" cy="90" r="44" fill="rgba(230,46,45,0.10)" stroke="#E62E2D" stroke-width="2"/>
+        <line x1="90" y1="8" x2="90" y2="38" stroke="#E62E2D" stroke-width="2"/>
+        <line x1="90" y1="142" x2="90" y2="172" stroke="#E62E2D" stroke-width="2"/>
+        <line x1="8" y1="90" x2="38" y2="90" stroke="#E62E2D" stroke-width="2"/>
+        <line x1="142" y1="90" x2="172" y2="90" stroke="#E62E2D" stroke-width="2"/>
+        <circle cx="90" cy="90" r="5" fill="#FFFFFF"/>
+        <text x="90" y="121" text-anchor="middle" fill="#FFFFFF" font-family="Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="3">360° // 3D</text>
+      </svg>
+    </div>
+
+    <div class="cover-lead">
+      <strong>BOND</strong>, ulaşmak istemediğin veya incelemek istediğin odalara girerek sana anlık HD görüntü ve güçlendirilmiş ses aktaran, tek tuşla 360 derece fotoğraf turu yapıp odayı otomatik olarak 3 boyutlu sanal gerçeklik (VR) ortamına dönüştüren eksiksiz bir robot sistemidir.
+    </div>
+
+    <div class="cover-grid">
+      <div class="cover-pill">
+        <div class="cover-pill-num">01 // SINIRSIZ MENZİL</div>
+        <div class="cover-pill-title">Duvar Engeli Olmadan Sürüş</div>
+        <div class="cover-pill-desc">Telefonun interneti ve 2 cm Bluetooth köprüsü sayesinde evin diğer ucundan veya başka şehirden sıfır gecikmeyle kontrol.</div>
+      </div>
+      <div class="cover-pill">
+        <div class="cover-pill-num">02 // CANLI GÖZ &amp; KULAK</div>
+        <div class="cover-pill-title">HD Video, Gece Görüşü &amp; Telsiz</div>
+        <div class="cover-pill-desc">Canlı kamera, 3.8 kat güçlendirilmiş ortam dinleme, çift yönlü telsizle konuşma, flaş, zoom ve görev video kaydı.</div>
+      </div>
+      <div class="cover-pill">
+        <div class="cover-pill-num">03 // OTOMATİK 360° TUR</div>
+        <div class="cover-pill-title">12 Kare Çek &amp; Tek Panoramaya Dik</div>
+        <div class="cover-pill-desc">Tek tuşla kuleyi 30'ar derece döndürerek 12 fotoğraf çeker ve odayı otomatik olarak 360° panoramaya birleştirir.</div>
+      </div>
+      <div class="cover-pill">
+        <div class="cover-pill-num">04 // YAPAY ZEKA 3D &amp; VR</div>
+        <div class="cover-pill-title">Depth Anything V2 &amp; VR Gezinti</div>
+        <div class="cover-pill-desc">Çekilen odayı otomatik 3D modele çevirir; PC'de veya VR gözlükte içinde gezebilir, Blender/Unity için dosya alabilirsin.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>HAZIRLANAN PAKET: BOND.EXE + BOND.APK + ROBOT YAZILIMI + AI MODEL</span>
+    <span>ARALIK 2026</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: OVERVIEW, ARCHITECTURE & INSIDE ==================== -->
+<section class="page inner">
+  <div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">BOND <span>//</span> GENEL BAKIŞ VE MİMARİ</div>
+      <div class="page-hdr-right">SAYFA 02 / 05</div>
+    </div>
+
+    <div class="sec-kicker">01 · BOND NEDİR?</div>
+    <h2>Tek Kişilik Akıllı Keşif ve Haritalama Robotu</h2>
+    <p class="intro">
+      BOND, kompakt bir tekerlekli robot gövdesinin üzerine yerleştirilen bir Android telefon ile bilgisayarındaki özel masaüstü kontrol merkezini tek bir sistemde birleştirir. Bilgisayar ekranından oyun oynar gibi robotu istediğin odaya gönderebilir, karanlıkta gece görüşü veya flaşla etrafı izleyebilir, odadaki konuşmaları netçe duyabilir, robotun üzerinden karşı tarafa seslenebilir ve tek tuşla odanın 360° fotoğrafını çekip 3 boyutlu VR modelini çıkarabilirsin.
+    </p>
+
+    <div class="sec-kicker">02 · SİSTEM NASIL ÇALIŞIYOR?</div>
+    <div class="arch-box">
+      <div class="arch-title">TEK HAT · SINIRSIZ MENZİL · SIFIR GECİKME BAĞLANTI AKIŞI</div>
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="arch-node-step">1. KOMUTA MERKEZİ</div>
+          <div class="arch-node-name">Bilgisayar (Bond.exe)</div>
+          <div class="arch-node-sub">Canlı ekran, WASD sürüş, ses kontrolü, 360° panorama ve Yapay Zeka 3D/VR motoru</div>
+        </div>
+        <div class="arch-arrow">
+          <div class="arch-arrow-line">⇄</div>
+          <div class="arch-arrow-lbl">Wi-Fi / 4G / 5G<br>0-Gecikme Yayın</div>
+        </div>
+        <div class="arch-node center">
+          <div class="arch-node-step">2. AKILLI KÖPRÜ</div>
+          <div class="arch-node-name">Telefon (Bond.apk)</div>
+          <div class="arch-node-sub">Kamera, mikrofon, hoparlör, flaş, pusula, GPS ve robotla Bluetooth köprüsü</div>
+        </div>
+        <div class="arch-arrow">
+          <div class="arch-arrow-line">⇄</div>
+          <div class="arch-arrow-lbl">2 cm Mesafe<br>Bluetooth (BLE)</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-step">3. ROBOT GÖVDESİ</div>
+          <div class="arch-node-name">ESP32-C3 Mini</div>
+          <div class="arch-node-sub">Tekerlek motorlarını sürer, 360° kamera kulesini hassas açıyla döndürür</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card accent" style="margin-bottom: 4mm;">
+      <h3>Bu Tasarım Neden Çok Güçlü?</h3>
+      <p style="font-size: 9.4pt; color: #363C47; line-height: 1.55;">
+        Klasik radyo kumandalı robotlar 1–2 beton duvardan sonra sinyal kaybeder. BOND'da ise bilgisayar ile robot arasındaki tüm uzun mesafe iletişimi, robotun üzerindeki <strong>telefonun kendi Wi-Fi veya 4G/5G bağlantısı</strong> üzerinden gider. Telefon, aldığı motor komutlarını hemen 2 santimetre altındaki robot beynine Bluetooth ile anında iletir. Sonuç: <strong>Ev içinde hiçbir odada kopmayan, hatta internet olduğu sürece farklı şehirlerden bile yönetilebilen</strong> bir robot!
+      </p>
+    </div>
+
+    <div class="sec-kicker">03 · BOND'UN İÇİNDE NELER VAR?</div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Donanım Bileşenleri (Robotun Gövdesi)</h3>
+        <ul class="hw-list">
+          <li><strong>ESP32-C3 Mini:</strong> Robotun küçük ama güçlü beyni; telefondan gelen komutları milisaniyede motorlara aktarır.</li>
+          <li><strong>2× N20 Motor + 2× DRV8833 Sürücü:</strong> İleri, geri, yerinde dönüş ve kavisli manevraları sessiz ve güçlü biçimde sağlar.</li>
+          <li><strong>28BYJ-48 Step Motor (360° Kule):</strong> Üzerindeki telefonu tam 30°'lik hassas adımlarla döndürerek 360° çekim yapar.</li>
+          <li><strong>18650 Pil + TP4056 + MT3608 (Type-C):</strong> Modern USB-C şarj girişli, uzun ömürlü ve voltajı dengelenmiş güç sistemi.</li>
+          <li><strong>Android Telefon:</strong> Robotun gözü (HD kamera), kulağı (mikrofon), ağzı (hoparlör), feneri (flaş) ve sensör merkezidir.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Yazılım Parçaları (Kurulumsuz Hazır Sistem)</h3>
+        <ul class="hw-list">
+          <li><strong>Bond.exe (Masaüstü Uygulaması):</strong> Retro 007 tasarımına sahip, hiçbir ekstra program kurmadan çift tıkla açılan Windows komuta merkezi.</li>
+          <li><strong>Bond.apk (Özel Android Uygulaması):</strong> Ekran kapalı/siyahken bile yayını kesmeyen, Bluetooth'a otomatik bağlanan özel mobil uygulama.</li>
+          <li><strong>Robot İçi Yazılım:</strong> Akıllı açı takibi ve bağlantı kesilirse motorları 0.65 saniyede otomatik durduran güvenlik kilidi içerir.</li>
+          <li><strong>Depth Anything V2 Yapay Zeka Motoru:</strong> Bilgisayarda çevrimdışı çalışan, fotoğraflardan derinlik ve 3D/VR oda üreten yapay zeka.</li>
+          <li><strong>360° Birleştirici &amp; VR Motoru:</strong> 12 fotoğrafı izsiz panoramaya diker ve VR gözlük uyumlu 3D sahneye dönüştürür.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-ftr">
+    <span>BOND // PROJE RAPORU</span>
+    <span>MİMARİ &amp; BİLEŞENLER</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: ALL FEATURES & CAPABILITIES ==================== -->
+<section class="page inner">
+  <div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">BOND <span>//</span> TÜM FONKSİYONLAR VE YETENEKLER</div>
+      <div class="page-hdr-right">SAYFA 03 / 05</div>
+    </div>
+
+    <div class="sec-kicker">04 · BOND NELER YAPABİLİYOR?</div>
+    <h2>Sahada Tam Hakimiyet Sunan Özellikler</h2>
+    <p class="intro">
+      BOND sadece uzaktan kumandalı bir araç değildir; üzerindeki telefonun kamera, mikrofon, hoparlör, flaş, pusula, eğim sensörü ve GPS gibi tüm donanımlarını sonuna kadar kullanan çok amaçlı bir keşif istasyonudur.
+    </p>
+
+    <div class="grid-2" style="gap: 4.5mm;">
+      <div class="feat-card red-top">
+        <div class="feat-tag">SÜRÜŞ &amp; GÜVENLİK</div>
+        <h3>Oyun Gibi WASD Sürüşü ve Otomatik Fren</h3>
+        <p>
+          Klavyeden <strong>W, A, S, D</strong> tuşlarıyla robotu akıcı şekilde sürebilir, hız sürgüsüyle yavaş hassas keşif ya da hızlı geçiş yapabilirsin. <strong>Q ve E</strong> tuşları kamerayı olduğu yerde 30° sola/sağa çevirir. <strong>Boşluk (STOP)</strong> anında fren yapar; ayrıca internet veya Bluetooth koparsa robot 0.65 saniyede kendi kendini durdurur.
+        </p>
+      </div>
+
+      <div class="feat-card red-top">
+        <div class="feat-tag">GÖRÜNTÜ &amp; GECE GÖRÜŞÜ</div>
+        <h3>Canlı HD Yayın, Gece Görüşü, Zoom ve Kayıt</h3>
+        <p>
+          Telefon kamerası bilgisayar ekranına anlık (0 gecikmeli) gelir. Karanlık ortamlar için telefon flaşını (<strong>F</strong>) açabilir ya da iki farklı <strong>Gece Görüşü (Yeşil Taktik NVG / Siyah-Beyaz)</strong> filtresini kullanabilirsin. Fare tekerleğiyle <strong>1× – 3× dijital zoom</strong> yapabilir, <strong>REC</strong> butonuyla sesli-görüntülü görev videosu kaydedebilirsin.
+        </p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-tag">SES &amp; TELSİZ</div>
+        <h3>3.8× Güçlü Dinleme, Konuşma ve Ses Paneli</h3>
+        <p>
+          <strong>X</strong> tuşuyla ortam dinlemeyi açıp kapatabilirsin; uzak sesleri (örneğin 2 metre ötedeki televizyon veya fısıltıları) rahatça duyman için ses 3.8 kat netleştirilip güçlendirilir. <strong>Z</strong> tuşuna basılı tuttuğunda sesin robotun hoparlöründen kristal netliğinde çıkar. Ayrıca <strong>SES ÇAL</strong> menüsünden hazır siren/radar efektleri veya kendi MP3 dosyalarını robottan çalabilirsin.
+        </p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-tag">GİZLİ MOD</div>
+        <h3>Ekran Siyahken Bile Kesintisiz Çalışma</h3>
+        <p>
+          Standart tarayıcılar telefon ekranı kapanınca yayını keser. BOND için sıfırdan geliştirilen <strong>Bond.apk</strong> uygulaması ise özel arka plan servisi ve <strong>Gizli Mod</strong> özelliğine sahiptir: tek dokunuşla telefon ekranı simsiyah (%0 parlaklık) olur, karanlıkta hiç ışık vermez, pili korur ama kamera, ses ve robot kontrolü kesintisiz devam eder.
+        </p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-tag">MESAFE &amp; ALARMLAR</div>
+        <h3>Net Mesafe Takibi ve Sınır Uyarıları</h3>
+        <p>
+          İç mekanda telefonun <strong>pusulası + hız kalibrasyonu</strong> ile, dış mekanda ise <strong>GPS</strong> ile robotun başlangıç noktasından kaç metre uzaklaştığını anlık gösterir. İstediğin bir sınır (5 m – 100 m) belirleyebilirsin: robot sınırı aşarsa, 45°'den fazla eğilip devrilme riski yaşarsa veya internet sinyali zayıflarsa ekran kırmızıya döner ve sesli uyarı verir.
+        </p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-tag">PRATİK BAĞLANTI</div>
+        <h3>QR Kod ve Tek Seferlik Sabit Adres</h3>
+        <p>
+          Uygulama açıldığında telefon bağlantısı için otomatik güvenli internet adresi ve QR kod üretir. Bond.apk içindeki kırmızı QR butonuna basıp okutman yeterlidir. İstersen <strong>Tailscale Sabit Adres</strong> seçeneğini aktif ederek bir daha hiç QR kod okutmadan, telefonu açtığın anda tek dokunuşla bağlanabilirsin.
+        </p>
+      </div>
+    </div>
+
+    <div class="card dark" style="margin-top: 5mm;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap: 6mm;">
+        <div>
+          <div class="sec-kicker" style="margin-bottom:1mm;">CANLI SES METRESİ &amp; AKILLI ARAYÜZ</div>
+          <h3 style="margin-bottom:1.5mm;">Sade, Göz Yormayan 1970'ler 007 Taktik Ekranı</h3>
+          <p style="font-size: 9pt; line-height: 1.5;">
+            Masaüstü ekranında gereksiz hiçbir kalabalık yoktur: üstte temiz kamera görüntüsü, sağda dışarıdan gelen sesi ve kendi sesini canlı nokta bulutuyla gösteren ses göstergesi, altta ise bastıkça kırmızı yanan tuş matrisi, 360° kule kadranı ve anında düşen fotoğraf galerisi yer alır.
+          </p>
+        </div>
+        <div style="text-align:right; font-family:var(--mono); font-size:9pt; color:#E62E2D; white-space:nowrap; border-left:1px solid rgba(255,255,255,0.15); padding-left:5mm;">
+          0.15 sn FOTO<br>
+          0 PING WEBRTC<br>
+          3.8× SES GÜCÜ<br>
+          360° KADRAN
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-ftr">
+    <span>BOND // PROJE RAPORU</span>
+    <span>FONKSİYONLAR &amp; YETENEKLER</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: 360° PANORAMA, DEPTH ANYTHING V2 & VR ==================== -->
+<section class="page inner">
+  <div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">BOND <span>//</span> 360° TARAMA, YAPAY ZEKA 3D &amp; VR SİMÜLASYON</div>
+      <div class="page-hdr-right">SAYFA 04 / 05</div>
+    </div>
+
+    <div class="sec-kicker">05 · FOTOĞRAFTAN SANAL GERÇEKLİĞE (TAM OTOMATİK)</div>
+    <h2>Robotun Girdiği Odayı 3 Boyutlu VR Dünyasına Çevir</h2>
+    <p class="intro">
+      BOND'un en çarpıcı yeteneği, sadece düz fotoğraf çekmekle kalmayıp girdiği mekanı otomatik olarak 3 boyutlu bir simülasyona dönüştürmesidir. Tek bir tuşla başlayan süreç baştan sona otomatik işler:
+    </p>
+
+    <div class="pipe-grid">
+      <div class="pipe-step">
+        <div class="pipe-num">ADIM 01</div>
+        <div class="pipe-title">12×30° Otomatik Tur</div>
+        <div class="pipe-desc"><strong>T</strong> tuşuna basınca kule 30'ar derece döner, her duruşta titreşim geçince HD fotoğraf çeker ve ~0.15 sn'de PC'ye yollar.</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">ADIM 02</div>
+        <div class="pipe-title">360° Panorama</div>
+        <div class="pipe-desc">12. fotoğraf geldiği anda BOND tüm kareleri yumuşak geçişlerle birleştirip tek parça 360° oda panoraması oluşturur.</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">ADIM 03</div>
+        <div class="pipe-title">Depth Anything V2</div>
+        <div class="pipe-desc">Yapay zeka panoramadaki yakın masa, koltuk ve uzak duvarların derinliğini hesaplayıp 3 boyutlu geometriyi çıkarır.</div>
+      </div>
+      <div class="pipe-step" style="border: 1px solid var(--red);">
+        <div class="pipe-num">ADIM 04</div>
+        <div class="pipe-title">VR &amp; 3D Çıktı</div>
+        <div class="pipe-desc">Oda hem uygulama içi 3D/VR simülatörde açılır hem de Unity/Blender için <strong>.GLB</strong> ve <strong>.PLY</strong> dosyaları kaydedilir.</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 5mm;">
+      <div class="card accent">
+        <h3>1. Uygulama İçi 3D &amp; WebXR VR Simülatörü</h3>
+        <ul class="hw-list">
+          <li><strong>Bilgisayarda Gezinti:</strong> <strong>3D / VR</strong> butonuna bastığında taranan oda 3 boyutlu açılır; fareyle etrafa bakabilir, <strong>WASD</strong> ile odanın içinde yürüyebilirsin.</li>
+          <li><strong>4 Farklı Görüntüleme Modu:</strong> Gerçekçi <em>Dokulu 3D</em>, fütüristik <em>Nokta Bulutu</em>, kırmızı <em>Tel Kafes</em> ve <em>Derinlik Haritası</em> arasında tek tıkla geçiş.</li>
+          <li><strong>Canlı Derinlik Ayarı:</strong> Sürgüyle odanın 3 boyutlu derinlik etkisini anında artırıp azaltabilirsin.</li>
+          <li><strong>VR Gözlük Desteği:</strong> <em>VR Gözlük Linki</em> ile <code>/vr</code> adresini Meta Quest, Pico veya telefon VR tarayıcısında açıp <strong>VR'A GİR</strong> diyerek odanın içinde doğrudan bulunabilirsin.</li>
+        </ul>
+      </div>
+
+      <div class="card accent">
+        <h3>2. Profesyonel 3D Dosya Çıktıları (Otomatik)</h3>
+        <ul class="hw-list">
+          <li><strong>Dokulu 3D Model (<code>oda_3d_*.glb</code>):</strong> Odanın renkli dokusu üzerine giydirilmiş eksiksiz 3D model. Blender, Unity, Unreal Engine veya Windows 3D Görüntüleyici'de doğrudan açılır.</li>
+          <li><strong>Renkli Nokta Bulutu (<code>oda_nokta_bulutu_*.ply</code>):</strong> Lazer tarayıcı (LiDAR) çıktısı gibi milyonlarca renkli 3D noktadan oluşan mühendislik dosyası.</li>
+          <li><strong>Derinlik Haritası (<code>depth_*.png</code>):</strong> Yapay zekanın ürettiği yüksek çözünürlüklü mesafe haritası.</li>
+          <li><strong>Tek Fotoğraf Desteği:</strong> Sadece 360° turları değil, <strong>R</strong> ile çektiğin herhangi bir tek fotoğrafı da tek tıkla 3D/VR sahneye dönüştürebilirsin.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="background: #F9FAFC;">
+      <h3>Her Şey Çevrimdışı ve Hızlı Çalışır</h3>
+      <p style="font-size: 9.4pt; color: #3A404D; line-height: 1.55;">
+        Depth Anything V2 yapay zeka modeli (<code>depth_anything_v2_small.onnx</code>) doğrudan bilgisayarındaki <strong>Bond\models</strong> klasöründe hazırdır. Fotoğrafların hiçbir dış sunucuya yüklenmez — gizliliğin tamamen sende kalır ve ortalama <strong>2–5 saniye</strong> içinde odanın 3D/VR modeli hazır olur.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-ftr">
+    <span>BOND // PROJE RAPORU</span>
+    <span>360° PANORAMA · DEPTH ANYTHING V2 · VR</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CONTROLS, PACKAGING & BIG ESP32 VISION ==================== -->
+<section class="page inner">
+  <div>
+    <div class="page-hdr">
+      <div class="page-hdr-left">BOND <span>//</span> KULLANIM REHBERİ VE GELECEK VİZYONU</div>
+      <div class="page-hdr-right">SAYFA 05 / 05</div>
+    </div>
+
+    <div class="sec-kicker">06 · HIZLI KONTROL REHBERİ</div>
+    <h2>Klavye Kısayolları ve Paket İçeriği</h2>
+
+    <div class="grid-2" style="margin-bottom: 5.5mm; align-items: start;">
+      <table class="keys">
+        <thead>
+          <tr><th style="width:38%;">TUŞ</th><th>GÖREVİ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="kcap">W</span> <span class="kcap">A</span> <span class="kcap">S</span> <span class="kcap">D</span></td><td>Robotu ileri, geri, sağa ve sola sür</td></tr>
+          <tr><td><span class="kcap">Q</span> / <span class="kcap">E</span></td><td>Kamera kulesini 30° sola / sağa döndür</td></tr>
+          <tr><td><span class="kcap">T</span></td><td>Tam 360° tur başlat (12 foto + 3D/VR)</td></tr>
+          <tr><td><span class="kcap">R</span></td><td>Anında tek bir HD fotoğraf çek</td></tr>
+          <tr><td><span class="kcap">F</span></td><td>Telefon flaşını aç / kapat</td></tr>
+          <tr><td><span class="kcap">X</span></td><td>Dışarıyı duy / duyma (3.8× ses)</td></tr>
+          <tr><td><span class="kcap">Z</span></td><td>Basılı tut ve robotun hoparlöründen konuş</td></tr>
+          <tr><td><span class="kcap">SPACE</span></td><td>Acil durdur (tüm motorları keser)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <h3>Kurulumsuz Son Kullanıcı Paketi</h3>
+        <p style="font-size: 9pt; color: #4A5160; margin-bottom: 2.5mm;">
+          Tüm dosyalar hem <strong>C:\Bond</strong> hem de <strong>Masaüstü\Bond</strong> klasöründe eksiksiz hazırdır:
+        </p>
+        <ul class="hw-list">
+          <li><strong>Bond.exe:</strong> Çift tıkla çalışan bağımsız masaüstü uygulaması (Python gerekmez).</li>
+          <li><strong>Bond.apk:</strong> Telefona bir kez kurulan özel Android uygulaması.</li>
+          <li><strong>photos/ :</strong> Tek fotoğraflar, 360° panoramalar ve otomatik <strong>.GLB / .PLY</strong> 3D modelleri.</li>
+          <li><strong>videos/ &amp; sounds/ :</strong> Kaydettiğin görev videoları ve robottan çalacağın özel sesler.</li>
+          <li><strong>models/ :</strong> Çevrimdışı Depth Anything V2 yapay zeka modeli.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-kicker">07 · BONUS VİZYON — YEDEK BÜYÜK ESP32 İLE FÜTÜRİSTİK EKLENTİLER</div>
+    <h2 style="font-size: 14.5pt; margin-bottom: 3mm;">Elimizdeki Büyük ESP32'yi Nasıl Efsane Şekilde Değerlendirebiliriz?</h2>
+
+    <div class="grid-2" style="gap: 4mm;">
+      <div class="feat-card red-top">
+        <div class="feat-tag">EK PARÇA GEREKTİRMEZ</div>
+        <h3>1. Masaüstü Dokunmatik 007 Komuta Konsolu</h3>
+        <p>Büyük ESP32'nin kendi dahili <strong>dokunmatik pinleri</strong> vardır. USB'den PC'ye takıp tek parmak dokunuşuyla çalışan fiziksel bir "Acil Stop / 360° Tur / Siren / Gece Görüşü" masabaşı taktik kontrol kutusu yapabiliriz.</p>
+      </div>
+
+      <div class="feat-card red-top">
+        <div class="feat-tag">EK PARÇA GEREKTİRMEZ</div>
+        <h3>2. Wi-Fi "Hayalet Radar" (Hareket Algılayıcı)</h3>
+        <p>Büyük ESP32'yi kapı girişine veya koridora koyarız. Hiç kamera ya da sensör takmadan Wi-Fi dalgalarındaki insan hareketinden doğan kırılmaları algılayıp BOND ekranına kırmızı alarm düşer, istersek robotu otomatik taramaya yollar.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-tag">AKILLI YUVA</div>
+        <h3>3. Akıllı Şarj / Kenetlenme Feneri (Docking Beacon)</h3>
+        <p>Robotun park edeceği noktaya koyulur ve sürekli yakın mesafe Bluetooth feneri yayar. Robot yuvaya yaklaştıkça ekranda <em>"YUVAYA 40 CM"</em> mesafe çubuğu dolar, tam oturduğunda park moduna geçer.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-tag">GİYİLEBİLİR KONTROL</div>
+        <h3>4. El Hareketli (Air-Gesture) 007 Eldiveni / Kumanda</h3>
+        <p>Küçük bir eğim sensörü (MPU6050) eklendiğinde elini öne eğince robot ileri gider, sağa eğince döner, bileğini çevirince 360° tarama başlatır — tam bilim kurgu sahnesi!</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-ftr">
+    <span>BOND // 007 RECON &amp; 3D/VR SYSTEM</span>
+    <span>SAYFA 05 / 05</span>
+  </div>
+</section>
+
+</body>
+</html>

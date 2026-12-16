@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bond_bg">#050506</color>
+    <color name="bond_panel">#0B0B0D</color>
+    <color name="bond_fg">#E6EAEE</color>
+    <color name="bond_red">#E62E2D</color>
+</resources>

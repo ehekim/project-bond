@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>BOND</title>
+<style>
+  :root {
+    --bg: #050506;
+    --panel: rgba(11, 11, 13, 0.82);
+    --fg: #E8ECEF;
+    --dim: #7C858E;
+    --line: rgba(232, 236, 239, 0.14);
+    --red: #E62E2D;
+    --green: #3CD070;
+    --mono: 'Cascadia Mono', 'Consolas', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--mono);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stage {
+    position: fixed;
+    inset: 0;
+    background: #000;
+  }
+  video#localVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.9;
+  }
+  .hud-top {
+    position: fixed;
+    top: 10px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    backdrop-filter: blur(6px);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .dot.ok {
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(60, 208, 112, 0.7);
+  }
+  .hud-bottom {
+    position: fixed;
+    bottom: 14px; left: 14px; right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    z-index: 10;
+  }
+  .btn-lowkey {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    padding: 12px 14px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .btn-lowkey:active { background: rgba(230, 46, 45, 0.25); border-color: var(--red); }
+
+  .talk-banner {
+    position: fixed;
+    top: 52px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(230, 46, 45, 0.92);
+    color: #fff;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    display: none;
+    z-index: 15;
+  }
+  .talk-banner.show { display: block; }
+
+  .shutter-flash {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity 150ms ease-out;
+  }
+  .shutter-flash.go { opacity: 0.8; transition: none; }
+
+  .err-toast {
+    position: fixed;
+    bottom: 68px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 15, 18, 0.94);
+    border: 1px solid var(--red);
+    color: #fff;
+    font-size: 10.5px;
+    padding: 7px 12px;
+    display: none;
+    z-index: 25;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .err-toast.show { display: block; }
+
+  .stealth-cover {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #1A1A1D;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+  }
+  .stealth-cover.show { display: flex; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <video id="localVideo" autoplay playsinline muted></video>
+  <audio id="remoteAudio" autoplay playsinline></audio>
+  <audio id="sfxAudio" playsinline></audio>
+</div>
+
+<div class="hud-top">
+  <div class="pill">
+    <span id="pcDot" class="dot"></span>
+    <span id="pcState">PC ARANIYOR</span>
+  </div>
+  <div id="blePill" class="pill" style="pointer-events:auto; cursor:pointer;">
+    <span id="bleDot" class="dot"></span>
+    <span id="bleState">ROBOT</span>
+    <span id="pingTxt" style="color:var(--dim); margin-left:4px;">--</span>
+  </div>
+</div>
+
+<div id="talkBanner" class="talk-banner">TELSİZ KONUŞULUYOR</div>
+<div id="shutterFlash" class="shutter-flash"></div>
+<div id="errToast" class="err-toast"></div>
+
+<div class="hud-bottom">
+  <button id="btnStealth" class="btn-lowkey">EKRANI KARART</button>
+</div>
+
+<div id="stealthCover" class="stealth-cover">AÇMAK İÇİN ÇİFT DOKUN</div>
+
+<script>
+(() => {
+  // Fixed private zero-config rendezvous channel (ZERO QR, ZERO tunnels, ZERO URLs!)
+  const ROOM_ID = "bond007-efe-9421";
+  const NTFY_TO_PC = `https://ntfy.sh/${ROOM_ID}-to-pc`;
+  const NTFY_TO_PH = `https://ntfy.sh/${ROOM_ID}-to-ph`;
+
+  const localVideo   = document.getElementById("localVideo");
+  const remoteAudio  = document.getElementById("remoteAudio");
+  const sfxAudio     = document.getElementById("sfxAudio");
+  const pcDot        = document.getElementById("pcDot");
+  const pcState      = document.getElementById("pcState");
+  const blePill      = document.getElementById("blePill");
+  const bleDot       = document.getElementById("bleDot");
+  const bleState     = document.getElementById("bleState");
+  const pingTxt      = document.getElementById("pingTxt");
+  const talkBanner   = document.getElementById("talkBanner");
+  const shutterFlash = document.getElementById("shutterFlash");
+  const errToast     = document.getElementById("errToast");
+  const btnStealth   = document.getElementById("btnStealth");
+  const stealthCover = document.getElementById("stealthCover");
+
+  const isNativeApk = !!(window.BondAndroid && window.BondAndroid.isNativeApp && window.BondAndroid.isNativeApp());
+
+  let localStream = null;
+  let videoTrack = null;
+  let audioTrack = null;
+  let pc = null;
+  let dc = null;
+  let dcRt = null;  // Unordered 0-retransmit real-time tactical channel (WASD/BLE/ping)
+  let sse = null;
+  let playAudioCtx = null;
+
+  let flashSupported = false;
+  let flashOn = false;
+  let micOn = false;  // Default muted until PC presses X
+  let bleConnected = false;
+  let webrtcLive = false;
+  let offerInFlight = false;
+  let lastOfferTs = 0;
+
+  let lastPingMs = null;
+  let batteryPct = null;
+  let batteryCharging = false;
+  let sensorHeading = null;
+  let sensorTilt = 0;
+  let baseGravity = null;
+  let gpsLat = null;
+  let gpsLon = null;
+  let gpsAcc = null;
+
+  let currentTourFolder = "";
+  let lastTourPhotoIdx = 0;
+  let photoBusy = false;
+
+  const snapCanvas = document.createElement("canvas");
+  const snapCtx = snapCanvas.getContext("2d");
+
+  const ICE_CONFIG = {
+    bundlePolicy: "max-bundle",
+    rtcpMuxPolicy: "require",
+    iceCandidatePoolSize: 4,
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" }
+    ]
+  };
+
+  function showErr(msg) {
+    if (!msg) { errToast.classList.remove("show"); return; }
+    errToast.textContent = msg;
+    errToast.classList.add("show");
+  }
+
+  function getBleStatusText() {
+    if (isNativeApk && window.BondAndroid.getBleStatus) {
+      try { return String(window.BondAndroid.getBleStatus() || "ARANIYOR"); } catch (_) {}
+    }
+    return bleConnected ? "BLE AKTİF" : "ARANIYOR";
+  }
+
+  function updateHud() {
+    pcDot.classList.toggle("ok", webrtcLive);
+    pcState.textContent = webrtcLive ? "PC BAĞLI" : "PC ARANIYOR";
+    bleDot.classList.toggle("ok", bleConnected);
+    const bst = getBleStatusText();
+    bleState.textContent = bleConnected ? "ROBOT ✓" : (bst === "ARANIYOR" ? "ROBOT..." : bst);
+    pingTxt.textContent = (webrtcLive && lastPingMs != null) ? `${lastPingMs}ms` : (batteryPct != null ? `${batteryPct}%` : "--");
+  }
+
+  if (blePill) {
+    blePill.addEventListener("click", () => {
+      if (isNativeApk && window.BondAndroid.reconnectBle) {
+        window.BondAndroid.reconnectBle();
+        bleState.textContent = "ARANIYOR...";
+      }
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // Chunk-Safe ntfy.sh HTTPS Signaling (Works on EVERY network, Port 443)
+  // -------------------------------------------------------------------
+  const rxChunks = {};
+  async function sendSignalToPc(obj) {
+    const raw = JSON.stringify(obj);
+    const maxChunk = 3200;
+    if (raw.length <= maxChunk) {
+      try {
+        await fetch(NTFY_TO_PC, { method: "POST", body: raw });
+      } catch (_) {}
+      return;
+    }
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const total = Math.ceil(raw.length / maxChunk);
+    for (let i = 0; i < total; i++) {
+      const env = JSON.stringify({ _c: id, _i: i, _n: total, _d: raw.slice(i * maxChunk, (i + 1) * maxChunk) });
+      try {
+        await fetch(NTFY_TO_PC, { method: "POST", body: env });
+      } catch (_) {}
+      await new Promise(r => setTimeout(r, 120));
+    }
+  }
+
+  function connectSignalListener() {
+    if (sse) { try { sse.close(); } catch (_) {} }
+    sse = new EventSource(`${NTFY_TO_PH}/sse`);
+    sse.onmessage = (ev) => {
+      try {
+        const wrapper = JSON.parse(ev.data);
+        if (wrapper.event !== "message" || !wrapper.message) return;
+        let msg = JSON.parse(wrapper.message);
+        if (msg._c) {
+          const rec = rxChunks[msg._c] || { parts: new Array(msg._n), got: 0 };
+          if (!rec.parts[msg._i]) { rec.parts[msg._i] = msg._d; rec.got++; }
+          rxChunks[msg._c] = rec;
+          if (rec.got < msg._n) return;
+          const joined = rec.parts.join("");
+          delete rxChunks[msg._c];
+          msg = JSON.parse(joined);
+        }
+        handleRemoteSignal(msg);
+      } catch (_) {}
+    };
+    sse.onerror = () => {
+      try { sse.close(); } catch (_) {}
+      setTimeout(connectSignalListener, 3000);
+    };
+  }
+
+  async function handleRemoteSignal(sig) {
+    if (!sig || !sig.kind) return;
+    if (sig.kind === "pc_ready") {
+      // PC just opened or requested a fresh connection -> send new WebRTC offer immediately!
+      if (localStream && !offerInFlight) {
+        createAndSendOffer(true);
+      }
+    } else if (sig.kind === "answer" && sig.sdp && pc) {
+      try {
+        if (pc.signalingState === "have-local-offer") {
+          await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+        }
+      } catch (_) {}
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Direct 0-Ping WebRTC DataChannel Messaging (Reliable + Unordered RT)
+  // -------------------------------------------------------------------
+  function dcSend(obj) {
+    if (dc && dc.readyState === "open") {
+      try {
+        dc.send(JSON.stringify(obj));
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  function dcRtSend(obj) {
+    if (dcRt && dcRt.readyState === "open") {
+      try {
+        dcRt.send(JSON.stringify(obj));
+        return true;
+      } catch (_) {}
+    }
+    return dcSend(obj);
+  }
+
+  function sendTelemetry() {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    dcSend({
+      type: "phone_telemetry",
+      stream_mode: webrtcLive ? "webrtc" : "idle",
+      ping_ms: lastPingMs,
+      network_type: conn ? (conn.effectiveType || conn.type || "online").toUpperCase() : "ONLINE",
+      downlink_mbps: conn && conn.downlink ? Number(conn.downlink) : null,
+      battery_pct: batteryPct,
+      charging: batteryCharging,
+      flash_supported: flashSupported,
+      flash_on: flashOn,
+      mic_on: micOn,
+      ble_robot_connected: bleConnected,
+      ble_status: getBleStatusText(),
+      heading: sensorHeading,
+      tilt_deg: sensorTilt,
+      gps_lat: gpsLat,
+      gps_lon: gpsLon,
+      gps_acc: gpsAcc
+    });
+    updateHud();
+  }
+
+  // -------------------------------------------------------------------
+  // Native BLE Bridge (2 cm ESP32-C3 Mini)
+  // -------------------------------------------------------------------
+  window.onNativeBleState = (connected) => {
+    bleConnected = !!connected;
+    sendTelemetry();
+  };
+
+  window.onNativeBleTelemetry = (rawJson) => {
+    try {
+      const data = JSON.parse(rawJson);
+      const tstate = Number(data.t || 0);
+      const pidx = Number(data.i || 0);
+      const angle = Number(data.a || 0);
+
+      if (tstate === 3 && pidx > 0 && pidx !== lastTourPhotoIdx) {
+        lastTourPhotoIdx = pidx;
+        if (!currentTourFolder) {
+          const d = new Date();
+          const p = n => String(n).padStart(2, "0");
+          currentTourFolder = `tour_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+        }
+        captureAndSendPhoto({ folder: currentTourFolder, photo_index: pidx, angle_deg: angle });
+      } else if (tstate === 4 || tstate === 5 || tstate === 0) {
+        currentTourFolder = "";
+        lastTourPhotoIdx = 0;
+      }
+      dcSend({ type: "robot_telemetry", robot: data });
+    } catch (_) {}
+  };
+
+  function writeBle(cmd) {
+    if (!cmd) return;
+    if (isNativeApk) {
+      try { window.BondAndroid.sendBle(cmd); } catch (_) {}
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Audio + Soundboard (100% P2P — Works Without Any Server URL!)
+  // -------------------------------------------------------------------
+  function unlockAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      if (!playAudioCtx) playAudioCtx = new AC();
+      if (playAudioCtx.state === "suspended") playAudioCtx.resume().catch(() => {});
+    }
+    try {
+      remoteAudio.muted = false;
+      remoteAudio.volume = 1.0;
+      remoteAudio.play().catch(() => {});
+    } catch (_) {}
+  }
+
+  function playBuiltinPreset(preset, volume) {
+    unlockAudio();
+    if (!playAudioCtx) return;
+    const vol = Math.max(0.1, Math.min(1.0, Number(volume ?? 0.9)));
+    const now = playAudioCtx.currentTime;
+    const tone = (freq, startOffset, dur, type = "sine", freqEnd = null) => {
+      const osc = playAudioCtx.createOscillator();
+      const gain = playAudioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      if (freqEnd) osc.frequency.linearRampToValueAtTime(freqEnd, now + startOffset + dur);
+      gain.gain.setValueAtTime(vol * 0.5, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(playAudioCtx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.02);
+    };
+    if (preset === "siren") {
+      tone(620, 0.00, 0.40, "sawtooth", 1280);
+      tone(1280, 0.40, 0.40, "sawtooth", 620);
+      tone(620, 0.80, 0.40, "sawtooth", 1280);
+      tone(1280, 1.20, 0.40, "sawtooth", 620);
+    } else if (preset === "sonar") {
+      tone(1420, 0.00, 0.55, "sine");
+      tone(1420, 0.68, 0.45, "sine");
+    } else {
+      tone(1000, 0.00, 0.16, "sine");
+    }
+  }
+
+  const soundChunks = {};
+  async function handleDcMessage(msg) {
+    if (!msg || !msg.type) return;
+    if (msg.type === "ble_cmd") {
+      writeBle(msg.cmd);
+    } else if (msg.type === "dc_pong") {
+      lastPingMs = Math.max(1, Date.now() - Number(msg.ts || 0));
+      sendTelemetry();
+    } else if (msg.type === "set_flash") {
+      if (videoTrack) {
+        try {
+          await videoTrack.applyConstraints({ advanced: [{ torch: !!msg.on }] });
+          flashOn = !!msg.on;
+        } catch (_) { flashOn = false; }
+      }
+      sendTelemetry();
+    } else if (msg.type === "set_mic") {
+      micOn = !!msg.on;
+      if (audioTrack) audioTrack.enabled = micOn;
+      sendTelemetry();
+    } else if (msg.type === "reset_tilt") {
+      baseGravity = null;
+      sensorTilt = 0;
+    } else if (msg.type === "set_talk") {
+      talkBanner.classList.toggle("show", !!msg.on);
+      if (msg.on) {
+        remoteAudio.muted = false;
+        remoteAudio.volume = 1.0;
+        remoteAudio.play().catch(() => {});
+      }
+    } else if (msg.type === "play_builtin") {
+      playBuiltinPreset(msg.preset, msg.volume);
+    } else if (msg.type === "stop_sound") {
+      try { sfxAudio.pause(); sfxAudio.currentTime = 0; } catch (_) {}
+    } else if (msg.type === "sound_chunk") {
+      const rec = soundChunks[msg.id] || { parts: new Array(msg.total), got: 0, vol: msg.volume || 0.9 };
+      if (!rec.parts[msg.idx]) { rec.parts[msg.idx] = msg.data; rec.got++; }
+      soundChunks[msg.id] = rec;
+      if (rec.got === msg.total) {
+        const dataUrl = rec.parts.join("");
+        delete soundChunks[msg.id];
+        unlockAudio();
+        try {
+          sfxAudio.pause();
+          sfxAudio.src = dataUrl;
+          sfxAudio.volume = Math.max(0, Math.min(1, Number(rec.vol)));
+          sfxAudio.play().catch(() => {});
+        } catch (_) {}
+      }
+    } else if (msg.type === "capture_photo") {
+      await captureAndSendPhoto(msg);
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Instant 0.15s HD Photo Capture over 0-Ping WebRTC DataChannel
+  // -------------------------------------------------------------------
+  async function captureAndSendPhoto(meta) {
+    if (photoBusy || !localVideo.videoWidth) return;
+    photoBusy = true;
+    try {
+      shutterFlash.classList.add("go");
+      setTimeout(() => shutterFlash.classList.remove("go"), 80);
+
+      const maxDim = 1280;
+      const w = localVideo.videoWidth;
+      const h = localVideo.videoHeight;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      snapCanvas.width = Math.max(1, Math.round(w * scale));
+      snapCanvas.height = Math.max(1, Math.round(h * scale));
+      snapCtx.drawImage(localVideo, 0, 0, snapCanvas.width, snapCanvas.height);
+      const dataUrl = snapCanvas.toDataURL("image/jpeg", 0.84);
+      if (!dataUrl || !dc || dc.readyState !== "open") return;
+
+      const id = `${Date.now()}_${meta.photo_index || 0}`;
+      const chunkSize = 14000;
+      const total = Math.ceil(dataUrl.length / chunkSize);
+      for (let idx = 0; idx < total; idx++) {
+        dc.send(JSON.stringify({
+          type: "photo_chunk",
+          id,
+          idx,
+          total,
+          folder: meta.folder || "single",
+          photo_index: meta.photo_index || 0,
+          angle_deg: meta.angle_deg || 0,
+          data: dataUrl.slice(idx * chunkSize, (idx + 1) * chunkSize)
+        }));
+      }
+    } finally {
+      photoBusy = false;
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Mil-Spec Hardware H.264 + High-Bitrate Low-Latency WebRTC Engine
+  // -------------------------------------------------------------------
+  function preferHardwareH264(peer) {
+    try {
+      if (!RTCRtpSender.getCapabilities) return;
+      const caps = RTCRtpSender.getCapabilities("video");
+      if (!caps || !caps.codecs || !caps.codecs.length) return;
+      const h264 = caps.codecs.filter(c => /h264/i.test(c.mimeType));
+      const others = caps.codecs.filter(c => !/h264/i.test(c.mimeType));
+      if (!h264.length) return;
+      const ordered = [...h264, ...others];
+      peer.getTransceivers().forEach(tr => {
+        if (tr.sender && tr.sender.track && tr.sender.track.kind === "video" && tr.setCodecPreferences) {
+          try { tr.setCodecPreferences(ordered); } catch (_) {}
+        }
+      });
+    } catch (_) {}
+  }
+
+  async function tuneVideoSender(peer) {
+    try {
+      const sender = peer.getSenders().find(s => s.track && s.track.kind === "video");
+      if (!sender || !sender.getParameters || !sender.setParameters) return;
+      const params = sender.getParameters();
+      if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+      params.degradationPreference = "maintain-resolution";
+      params.encodings[0].maxBitrate = 3500000;      // 3.5 Mbps crisp tactical HD
+      params.encodings[0].maxFramerate = 30;
+      params.encodings[0].scaleResolutionDownBy = 1.0;
+      params.encodings[0].priority = "high";
+      params.encodings[0].networkPriority = "high";
+      await sender.setParameters(params);
+    } catch (_) {}
+  }
+
+  function tuneSdpBitrate(sdp, maxKbps = 3500) {
+    if (!sdp) return sdp;
+    const lines = sdp.split("\r\n");
+    const out = [];
+    let inVideo = false;
+    let addedB = false;
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i];
+      if (line.startsWith("m=video")) {
+        inVideo = true;
+        addedB = false;
+      } else if (line.startsWith("m=")) {
+        inVideo = false;
+      }
+      if (inVideo && line.startsWith("c=IN")) {
+        out.push(line);
+        if (!addedB) {
+          out.push(`b=AS:${maxKbps}`);
+          out.push(`b=TIAS:${maxKbps * 1000}`);
+          addedB = true;
+        }
+        continue;
+      }
+      if (inVideo && line.startsWith("a=fmtp:") && !line.includes("apt=") && !line.includes("x-google-start-bitrate")) {
+        line = `${line};x-google-min-bitrate=1200;x-google-start-bitrate=2500;x-google-max-bitrate=${maxKbps + 500}`;
+      }
+      out.push(line);
+    }
+    return out.join("\r\n");
+  }
+
+  function waitForIceGather(peer, maxMs = 1500) {
+    return new Promise((resolve) => {
+      if (peer.iceGatheringState === "complete") { resolve(); return; }
+      const done = () => {
+        clearTimeout(t);
+        peer.removeEventListener("icegatheringstatechange", onState);
+        resolve();
+      };
+      const onState = () => {
+        if (peer.iceGatheringState === "complete") done();
+      };
+      peer.addEventListener("icegatheringstatechange", onState);
+      const t = setTimeout(done, maxMs);
+    });
+  }
+
+  async function createAndSendOffer(force = false) {
+    if (!localStream) return;
+    if (offerInFlight) return;
+    if (!force && (Date.now() - lastOfferTs < 4500)) return;
+    offerInFlight = true;
+    lastOfferTs = Date.now();
+    try {
+      if (pc) { try { pc.close(); } catch (_) {} }
+      dc = null;
+      dcRt = null;
+      webrtcLive = false;
+      updateHud();
+
+      pc = new RTCPeerConnection(ICE_CONFIG);
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      preferHardwareH264(pc);
+
+      // Channel 1: Reliable ordered channel (photos, telemetry, flash/mic/audio)
+      dc = pc.createDataChannel("bond-ctrl", { ordered: true });
+      dc.onopen = () => {
+        webrtcLive = true;
+        showErr("");
+        tuneVideoSender(pc);
+        sendTelemetry();
+        dcRtSend({ type: "dc_ping", ts: Date.now() });
+      };
+      dc.onclose = () => {
+        webrtcLive = false;
+        updateHud();
+      };
+      dc.onmessage = (ev) => {
+        try { handleDcMessage(JSON.parse(ev.data)); } catch (_) {}
+      };
+
+      // Channel 2: Unordered 0-retransmit tactical RT channel (zero head-of-line blocking for WASD/ping!)
+      dcRt = pc.createDataChannel("bond-rt", { ordered: false, maxRetransmits: 0 });
+      dcRt.onopen = () => {
+        dcRtSend({ type: "dc_ping", ts: Date.now() });
+      };
+      dcRt.onmessage = (ev) => {
+        try { handleDcMessage(JSON.parse(ev.data)); } catch (_) {}
+      };
+
+      pc.ontrack = (ev) => {
+        if (ev.streams && ev.streams[0]) {
+          remoteAudio.srcObject = ev.streams[0];
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1.0;
+          remoteAudio.play().catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        const st = pc ? pc.connectionState : "closed";
+        if (st === "connected") {
+          webrtcLive = true;
+          showErr("");
+          tuneVideoSender(pc);
+          sendTelemetry();
+        } else if (st === "failed" || st === "disconnected" || st === "closed") {
+          webrtcLive = false;
+          updateHud();
+        }
+      };
+
+      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: false });
+      try {
+        await pc.setLocalDescription({ type: offer.type, sdp: tuneSdpBitrate(offer.sdp, 3500) });
+      } catch (_) {
+        await pc.setLocalDescription(offer);
+      }
+      await tuneVideoSender(pc);
+      await waitForIceGather(pc, 1500);
+      await sendSignalToPc({ kind: "offer", sdp: pc.localDescription });
+    } catch (_) {
+    } finally {
+      offerInFlight = false;
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Camera (Full HD 1080p/720p@30fps), Battery & Orientation Sensors
+  // -------------------------------------------------------------------
+  async function applyOrientationVideoConstraints() {
+    if (!videoTrack || !videoTrack.applyConstraints) return;
+    const isLandscape = window.innerWidth >= window.innerHeight;
+    try {
+      await videoTrack.applyConstraints({
+        width: { ideal: isLandscape ? 1920 : 1080, min: isLandscape ? 1280 : 720 },
+        height: { ideal: isLandscape ? 1080 : 1920, min: isLandscape ? 720 : 1280 },
+        frameRate: { ideal: 30, max: 30 }
+      });
+    } catch (_) {
+      try {
+        await videoTrack.applyConstraints({
+          width: { ideal: isLandscape ? 1280 : 720 },
+          height: { ideal: isLandscape ? 720 : 1280 },
+          frameRate: { ideal: 30, max: 30 }
+        });
+      } catch (_) {}
+    }
+  }
+
+  async function acquireCameraAndMic() {
+    const attempts = [
+      {
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920, min: 1280 },
+          height: { ideal: 1080, min: 720 },
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, sampleRate: 48000 }
+      },
+      {
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1280, min: 960 },
+          height: { ideal: 720, min: 540 },
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+      },
+      { video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true },
+      { video: true, audio: true },
+      { video: { facingMode: { ideal: "environment" } }, audio: false },
+      { video: true, audio: false }
+    ];
+    let lastErr = null;
+    for (let retry = 0; retry < 5; retry++) {
+      for (const c of attempts) {
+        try { return await navigator.mediaDevices.getUserMedia(c); } catch (e) { lastErr = e; }
+      }
+      await new Promise(r => setTimeout(r, 600));
+    }
+    throw lastErr || new Error("Kamera izni gerekli");
+  }
+
+  function initSensors() {
+    const onOrient = (ev) => {
+      if (typeof ev.webkitCompassHeading === "number" && !Number.isNaN(ev.webkitCompassHeading)) {
+        sensorHeading = Math.round(ev.webkitCompassHeading) % 360;
+      } else if (typeof ev.alpha === "number" && !Number.isNaN(ev.alpha)) {
+        sensorHeading = Math.round((360 - ev.alpha) % 360);
+      }
+    };
+    window.addEventListener("deviceorientationabsolute", onOrient, true);
+    window.addEventListener("deviceorientation", onOrient, true);
+
+    const onRot = () => {
+      setTimeout(() => applyOrientationVideoConstraints(), 350);
+    };
+    window.addEventListener("orientationchange", onRot);
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener("change", onRot);
+    }
+
+    if (navigator.geolocation) {
+      try {
+        navigator.geolocation.watchPosition(
+          (pos) => {
+            gpsLat = Number(pos.coords.latitude.toFixed(6));
+            gpsLon = Number(pos.coords.longitude.toFixed(6));
+            gpsAcc = Math.round(pos.coords.accuracy || 0);
+          },
+          () => {},
+          { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+        );
+      } catch (_) {}
+    }
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then((bat) => {
+        const upd = () => { batteryPct = Math.round(bat.level * 100); batteryCharging = !!bat.charging; updateHud(); };
+        upd();
+        bat.addEventListener("levelchange", upd);
+        bat.addEventListener("chargingchange", upd);
+      }).catch(() => {});
+    }
+
+    // Send compass/GPS over unordered RT channel at calm 450ms cadence (zero bandwidth overhead!)
+    setInterval(() => {
+      if (webrtcLive && (sensorHeading != null || gpsLat != null)) {
+        dcRtSend({ type: "sensor_update", heading: sensorHeading, tilt_deg: 0, gps_lat: gpsLat, gps_lon: gpsLon, gps_acc: gpsAcc });
+      }
+    }, 450);
+  }
+
+  // Stealth OLED 0% Black Screen Mode
+  let lastTap = 0;
+  btnStealth.addEventListener("click", () => {
+    stealthCover.classList.add("show");
+    if (isNativeApk && window.BondAndroid.setStealth) window.BondAndroid.setStealth(true);
+  });
+  stealthCover.addEventListener("click", () => {
+    const now = Date.now();
+    if (now - lastTap < 380) {
+      stealthCover.classList.remove("show");
+      if (isNativeApk && window.BondAndroid.setStealth) window.BondAndroid.setStealth(false);
+    }
+    lastTap = now;
+  });
+
+  // Auto-Boot Everything Immediately (Zero Taps!)
+  async function boot() {
+    if (isNativeApk) {
+      bleConnected = !!window.BondAndroid.isBleConnected();
+    }
+    updateHud();
+    initSensors();
+    connectSignalListener();
+
+    try {
+      localStream = await acquireCameraAndMic();
+      localVideo.srcObject = localStream;
+      localVideo.play().catch(() => {});
+      videoTrack = localStream.getVideoTracks()[0] || null;
+      audioTrack = localStream.getAudioTracks()[0] || null;
+      if (videoTrack) {
+        try { videoTrack.contentHint = "detail"; } catch (_) {}
+      }
+      if (audioTrack) audioTrack.enabled = micOn;
+      if (videoTrack && videoTrack.getCapabilities) {
+        flashSupported = !!videoTrack.getCapabilities().torch;
+      }
+      showErr("");
+      createAndSendOffer(true);
+    } catch (e) {
+      showErr("Kamera açılamadı: " + (e.message || e));
+    }
+
+    // Keepalive RT ping when connected, or gentle auto-reconnect offer while waiting for PC
+    setInterval(() => {
+      if (webrtcLive && ((dcRt && dcRt.readyState === "open") || (dc && dc.readyState === "open"))) {
+        dcRtSend({ type: "dc_ping", ts: Date.now() });
+      } else if (localStream && !offerInFlight) {
+        createAndSendOffer(false);
+      }
+    }, 2500);
+  }
+
+  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  boot();
+})();
+</script>
+</body>
+</html>

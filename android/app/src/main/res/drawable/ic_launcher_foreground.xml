@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer reticle ring -->
+    <path
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#E6EAEE"
+        android:fillColor="#00000000" />
+    <!-- Inner subtle ring -->
+    <path
+        android:pathData="M54,36 A18,18 0 1,0 54,72 A18,18 0 1,0 54,36 Z"
+        android:strokeWidth="1.4"
+        android:strokeColor="#7C858E"
+        android:fillColor="#00000000" />
+    <!-- Crosshair lines -->
+    <path
+        android:pathData="M18,54 L42,54 M66,54 L90,54 M54,18 L54,42 M54,66 L54,90"
+        android:strokeWidth="2.2"
+        android:strokeColor="#E6EAEE" />
+    <!-- Pulsar Red center dot -->
+    <path
+        android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z"
+        android:fillColor="#E62E2D" />
+</vector>
