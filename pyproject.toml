@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bond-robot"
 version = "0.2.0"
-description = "BOND Robot — ESP-NOW + Phone Internet Live Recon Desktop App"
+description = "BOND Robot — ESP-NOW + Phone Internet Live Recon Desktop App"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 requires-python = ">=3.10"
 dependencies = [
     "pyserial>=3.5",

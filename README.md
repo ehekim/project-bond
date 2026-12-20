@@ -161,3 +161,15 @@ Tüm backend rotaları, WASD mikseri, seri köprü simülasyonu, 360° panorama 
 - `docs/` — Proje raporu (`BOND_Proje_Raporu.pdf`), devre şeması (`BOND_Devre_Semasi.pdf`), A3 sergi posteri (`BOND_Proje_Posteri.pdf`), sunum paketi ve sohbet arşivi
 - `tests/test_bond_backend.py` — Pytest arka uç test paketi
 - `build_bond.ps1` & `Bond.spec` — Tek tık bağımsız `Bond.exe` derleme ve dağıtım scripti
+
+---
+
+## Lisans
+
+Bu projenin kendi kaynak kodu [`LICENSE`](LICENSE) dosyası kapsamında **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommercial-1.0.0`) ile lisanslanmıştır. Kişisel kullanım, okul/eğitim projeleri, araştırma ve ticari olmayan geliştirme/dağıtım serbesttir; **ticari kullanım yasaktır** (ayrı yazılı izin gerekir).
+
+```text
+Required Notice: Copyright (c) 2026 ehekim (https://github.com/ehekim/project-bond)
+```
+
+> **Üçüncü taraf bileşenler:** `Depth Anything V2 Small ONNX` modeli ve Python/Android/ESP32 bağımlılıkları kendi lisanslarına tabidir.
