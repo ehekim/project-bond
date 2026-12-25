@@ -4,6 +4,25 @@
 
 > **Sıfır QR, sıfır tünel, sıfır ağ ayarı:** PC uygulamasını aç + Telefonda `Bond.apk`'yı aç → **2 saniyede otomatik P2P bağlanır** (aynı Wi-Fi, Hotspot veya farklı 4G/5G ağlarında çalışır).
 
+## Architecture / Stack
+
+```text
+Hardware / Firmware (ESP32-C3 + DRV8833 + 28BYJ-48)
+        ▲  BLE GATT (NimBLE) & BLE OTA
+        ▼
+Camera & Bridge (ESP32-CAM / Android Kotlin WebRTC)
+        ▲  P2P WebRTC stream / control
+        ▼
+PC Scripts & 3D Pipeline (Python + Depth Anything V2 ONNX ──► Unity / WebXR)
+        ▲
+        ▼
+Control UI (Edge WebView2 / Web HTML-CSS-JS)
+```
+
+- **Hardware & Firmware (`firmware/`):** C++ / PlatformIO (`ESP32-C3 SuperMini`, 2× DRV8833 motor sürücü, 28BYJ-48 360° kule, dual-slot BLE OTA).
+- **PC Scripts & 3D/VR (`bond/`, `run_bond.py`, `models/`):** Python masaüstü kontrolcü, P2P WebRTC sinyal/kontrol, `Depth Anything V2` (`.onnx`) derinlik haritalama ve `.glb` / `.ply` çıktıları (Unity / WebXR uyumlu).
+- **UI & Mobile Bridge (`bond/ui/`, `android/`):** Edge WebView2 / tarayıcı kontrol arayüzü (HTML/CSS/JS) ve Native Kotlin Android istemcisi.
+
 ---
 
 ## 1. Sistem Mimarisi (Tek Bakışta)
